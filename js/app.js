@@ -1278,6 +1278,12 @@ function paintShareQr() {
 function renderShareSuggest() {
   const box = $('#shareSuggest');
   if (!box) return;
+  // 只有在「本机 localhost 打开、拿不到可分享地址」时才推荐局域网地址；
+  // 部署到公网服务器后，页面地址本身就能分享，不应再出现内网 IP 建议。
+  if (currentShareUrl()) {
+    box.innerHTML = '';
+    return;
+  }
   const current = resolveShareUrl();
   const candidates = (state.lanCandidates || [])
     .map((item) => normalizeShareUrl(item))

@@ -27,6 +27,8 @@ node serve.mjs            # 或者 node serve.mjs 8080
 
 部署到线上也很简单：把整个目录上传到任意静态托管（GitHub Pages / Vercel / Netlify / Nginx / 对象存储）即可，
 没有构建步骤。注意：**匿名访问统计**需要 Node 服务（`serve.mjs`），纯静态托管时统计接口自动失效（前端静默忽略）。
+完整的云服务器部署步骤（Git 拉取 / scp 上传 / systemd 常驻 / 防火墙 / Nginx + HTTPS / 更新与备份）见
+[DEPLOY.md](DEPLOY.md)。
 
 手机建议：浏览器菜单 →「添加到主屏幕 / 安装应用」，之后像原生 App 一样全屏打开。
 
