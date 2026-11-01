@@ -1,0 +1,13 @@
+# 依赖 / 测试缓存（jsdom 仅在跑 tests/ui-smoke.mjs 时临时安装）
+node_modules/
+.npm-cache/
+.testtools/
+.chrome-profile/
+
+# 浏览器头像 / 截图
+*.png.bak
+shot-*.png
+
+# 系统
+.DS_Store
+Thumbs.db

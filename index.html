@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <meta name="description" content="个人每日吃药提醒：自己录入药名、剂量、吃药时间；到点响铃 10 秒，每 5 分钟一次共 3 次；吃完药完成签到，随时复查。">
+  <meta name="theme-color" content="#0e9f6e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="吃药提醒">
+  <meta name="format-detection" content="telephone=no">
+  <title>每日吃药提醒</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">💊</div>
+        <div class="brand-text">
+          <h1>每日吃药提醒</h1>
+          <p id="brandSub">按时服药 · 吃完签到</p>
+        </div>
+      </div>
+      <button class="icon-btn" data-action="toggle-theme" aria-label="切换主题" title="切换主题">◐</button>
+    </header>
+
+    <main class="main" id="main">
+      <section class="screen" id="screen-today" data-screen="today" aria-label="今日"></section>
+      <section class="screen hidden" id="screen-meds" data-screen="meds" aria-label="用药计划"></section>
+      <section class="screen hidden" id="screen-history" data-screen="history" aria-label="复查"></section>
+      <section class="screen hidden" id="screen-settings" data-screen="settings" aria-label="设置"></section>
+    </main>
+
+    <nav class="tabbar" id="tabbar" aria-label="主导航"></nav>
+  </div>
+
+  <!-- 提醒进行中的浮动条（铃声间隙 / 关闭铃声等待中） -->
+  <div class="snooze-bar hidden" id="snoozeBar" role="status" aria-live="polite"></div>
+
+  <!-- 铃声仍在响时的静音按钮 -->
+  <div class="sound-pill hidden" id="soundPill">
+    <button data-action="silence" aria-label="静音">🔕 静音</button>
+  </div>
+
+  <!-- 到点提醒面板（签到 / 关闭铃声） -->
+  <div class="alarm hidden" id="alarmOverlay" role="dialog" aria-modal="true" aria-labelledby="alarmTitle">
+    <div class="alarm-sheet" id="alarmSheet"></div>
+  </div>
+
+  <!-- 底部弹层 -->
+  <div class="sheet-host hidden" id="sheetHost"></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">需要启用 JavaScript 才能使用吃药提醒。</div>
+  </noscript>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
