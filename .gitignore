@@ -4,6 +4,11 @@ node_modules/
 .testtools/
 .chrome-profile/
 
+# 服务端统计数据（每台机器自己的用户计数，不应提交）
+data/
+*.stats.json.tmp
+.tmp-*/
+
 # 浏览器头像 / 截图
 *.png.bak
 shot-*.png

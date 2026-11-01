@@ -8,7 +8,7 @@
  *     即使页面被系统回收，也检查一次「有没有到点没签到的药」并弹通知
  *  4. Notification Triggers（实验特性）：让系统在指定时刻直接弹通知
  */
-const CACHE_NAME = 'med-reminder-v2';
+const CACHE_NAME = 'med-reminder-v4';
 
 const ASSETS = [
   './',
@@ -22,6 +22,7 @@ const ASSETS = [
   './js/notify.js',
   './js/ics.js',
   './js/qrcode.js',
+  './js/stats.js',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',
@@ -64,6 +65,9 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // 统计接口 / 局域网发现接口必须直接走网络，不能被缓存
+  if (url.pathname.includes('/__stats') || url.pathname.endsWith('/__lan.json')) return;
 
   // 页面导航：网络优先，失败时回退离线首页
   if (request.mode === 'navigate') {

@@ -27,6 +27,7 @@ import * as store from './store.js';
 import * as notify from './notify.js';
 import { buildIcs, icsFileName } from './ics.js';
 import { encodeText, toSvgString, toSvgDataUrl } from './qrcode.js';
+import { reportVisitIfDue, startPingLoop } from './stats.js';
 
 /* ------------------------------------------------------------------ */
 /* 状态                                                               */
@@ -90,6 +91,7 @@ async function boot() {
   setupPWA();
   restoreSnoozes();
   loadLanCandidates();
+  initUsageStats();
 
   if (params.get('from') === 'qr') {
     setTimeout(() => toast('👋 已通过分享二维码打开，欢迎使用「每日吃药提醒」'), 700);
@@ -1122,7 +1124,7 @@ function renderSettings() {
       </div>
       <div class="setting-row">
         <div class="setting-label"><b>存储方式</b><p>${store.storageMode()} · 数据只保存在本机</p></div>
-        <div class="setting-control"><span class="muted">v1.1.0</span></div>
+        <div class="setting-control"><span class="muted">v1.3.0</span></div>
       </div>
     </div>
   `;
@@ -1501,6 +1503,21 @@ function useShareUrl(raw) {
   persist();
   renderSettings();
   toast('已使用这个地址生成二维码');
+}
+
+/* ------------------------------------------------------------------ */
+/* 匿名访问统计（静默上报，客户端不展示任何统计内容）                  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 只做一件事：匿名上报「有人打开了小程序」。
+ * 不发送任何用药数据、不显示统计数字、不提供统计页入口
+ * （统计结果只在服务器端 /stats 管理页查看）。
+ */
+function initUsageStats() {
+  if (state.settings.analytics === false) return;
+  reportVisitIfDue({ settings: () => state.settings }).catch(() => {});
+  startPingLoop({ settings: () => state.settings });
 }
 
 /* ------------------------------------------------------------------ */

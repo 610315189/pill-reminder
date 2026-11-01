@@ -23,6 +23,7 @@ export const DEFAULTS = {
   keepAliveAudio: true,
   theme: 'auto', // auto | light | dark
   shareUrl: '', // 设置页「扫码打开」用的分享地址，留空则自动取当前网址
+  analytics: true, // 匿名访问上报（无界面开关：统计结果只在服务器 /stats 页面展示）
 };
 
 export const MED_COLORS = [

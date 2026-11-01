@@ -123,6 +123,38 @@ if (!globalThis.URL.createObjectURL) {
   globalThis.URL.revokeObjectURL = () => {};
 }
 
+/* ---------- 统计接口 mock：捕获匿名上报、模拟服务端聚合数据 ---------- */
+const statsCalls = [];
+const MOCK_STATS = {
+  totalUsers: 7,
+  totalVisits: 23,
+  totalPings: 40,
+  online5min: 1,
+  activeToday: 2,
+  active7d: 3,
+  newToday: 1,
+  days: [],
+  recent: [],
+};
+globalThis.fetch = async (url, options = {}) => {
+  const target = String(url);
+  if (target.includes('__stats/hit')) {
+    statsCalls.push({ url: target, body: String(options.body || '') });
+    return { ok: true, status: 200, json: async () => ({ ok: true, totalUsers: 7 }) };
+  }
+  if (target.includes('__stats.json')) {
+    return { ok: true, status: 200, json: async () => MOCK_STATS };
+  }
+  if (target.includes('__lan.json')) {
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ port: 4310, urls: ['http://192.168.1.8:4310/index.html'] }),
+    };
+  }
+  return { ok: false, status: 404, json: async () => ({}) };
+};
+
 /* -------------------------- 启动应用 ---------------------------- */
 
 log('\n=== 启动应用 ===');
@@ -267,6 +299,23 @@ check('有效地址已保存', String(settingsAfterShare.shareUrl || '').include
 check('保存的地址自动带上 from=qr', String(settingsAfterShare.shareUrl || '').includes('from=qr'));
 check('保存后二维码按新地址重新渲染', !!$('#shareQrBox img'));
 check('弹层已关闭', $('#sheetHost').classList.contains('hidden'));
+
+log('\n=== 匿名访问上报（客户端不显示任何统计） ===');
+const allStatBodies = statsCalls.map((call) => call.body).join('\n');
+check('启动时已上报一次匿名访问', statsCalls.some((call) => call.body.includes('"kind":"visit"')), allStatBodies);
+check('上报体包含匿名设备 ID', /"userId":"u-[a-f0-9]{8,}"/.test(allStatBodies), allStatBodies);
+check('上报体不含任何用药信息', !/药|dose|medName|签到/.test(allStatBodies), allStatBodies);
+check('上报体不含页面路径 / UA 等多余信息', !/path|userAgent|mozilla/i.test(allStatBodies), allStatBodies);
+
+click($('[data-tab="settings"]'));
+await sleep(250);
+const settingsHtml = $('#screen-settings')?.innerHTML || '';
+check(
+  '客户端设置页不展示统计入口 / 数字',
+  !/统计服务|查看统计页|累计用户|匿名使用统计|本机匿名 ID/.test(settingsHtml)
+);
+check('客户端不出现统计页链接', !doc.documentElement.innerHTML.includes('/stats'));
+check('客户端不请求统计聚合接口', !statsCalls.some((call) => call.url.includes('__stats.json')));
 
 /* --------------------------- 收尾 ------------------------------- */
 
